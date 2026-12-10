@@ -1,9 +1,18 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>休闲游戏雷达</title>
 <style>
 :root{color-scheme:dark;--bg:#101313;--panel:#181d1d;--line:#313a38;--muted:#a9b6b0;--mint:#acf8be}*{box-sizing:border-box}body{background:var(--bg);color:#f1f7f3;font:16px system-ui,"Microsoft YaHei",sans-serif;margin:0}header{border-bottom:1px solid var(--line)}header div,main{max-width:1180px;margin:auto;padding:20px 32px}header div{display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{letter-spacing:.06em}.mark{display:inline-grid;place-items:center;background:var(--mint);color:#102617;border-radius:10px;width:30px;height:30px;margin-right:10px}small,.muted{color:var(--muted)}main{padding-top:48px}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.06em;margin:0}h1+p{margin:10px 0 30px;color:var(--muted)}.controls,.tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.controls{justify-content:space-between;margin-bottom:20px}.controls div{display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{color:var(--mint)}.primary,.primary:hover{background:var(--mint);color:#102617;font-weight:700}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.card b{font-size:34px;display:block;margin-top:7px;color:var(--mint)}.board{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.tabs{padding:14px}.tabs button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:680px}td,th{border-top:1px solid var(--line);padding:14px 17px}th{font-size:14px;color:var(--muted);font-weight:600}a{color:inherit;text-decoration:none}td img{width:38px;height:38px;border-radius:9px;object-fit:cover;background:#27322c}.game{display:flex;align-items:center;gap:12px}.game small{display:block;margin-top:4px}.up{color:var(--mint)}.down{color:#ffa9a8}.trend{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;font-size:14px}.empty{text-align:center;padding:34px;color:var(--muted)}.note{font-size:14px;line-height:1.7;color:var(--muted)}#status{min-height:24px}@media(max-width:620px){main,header div{padding-inline:16px}main{padding-top:32px}.cards{gap:7px}.card{padding:10px}.card b{font-size:26px}}
-</style>
+.daily{margin:0 0 26px;background:linear-gradient(135deg,#1a2b22,#181d1d 70%);border:1px solid #3a5845;border-radius:16px;padding:20px}.daily h2,.daily h3{margin:0}.daily-head,.daily-product{display:flex;align-items:center;gap:12px}.daily-head{justify-content:space-between;margin-bottom:15px;flex-wrap:wrap}.daily-product img{width:52px;height:52px;border-radius:12px;object-fit:cover}.daily-product small{display:block;margin-top:4px}.daily-product #daily-name{font-size:22px;font-weight:750}.daily-chart{margin-left:auto;color:var(--mint);white-space:nowrap}.daily-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.daily-stats div{padding:12px;background:#101715;border-radius:10px}.daily-stats dt{font-size:14px;color:var(--muted)}.daily-stats dd{margin:6px 0 0;line-height:1.45}.daily-idea{border-left:3px solid var(--mint);padding:2px 0 2px 12px}.daily-idea p{margin:6px 0;line-height:1.55}.daily .note{margin-bottom:0}@media(max-width:620px){.daily-stats{grid-template-columns:1fr}.daily-product{flex-wrap:wrap}}</style>
 <header><div><strong><span class="mark" aria-hidden="true">◉</span>休闲游戏雷达</strong><small>App Store · Google Play · 每日更新</small><a href="./intel.html" style="color:var(--mint)">行业情报</a></div></header>
 <main><h1>市场监测</h1><p>跟踪免费游戏榜里的 IAA 休闲候选，按市场和玩法查看。</p>
+<section id="daily" class="daily" aria-labelledby="daily-title">
+<div class="daily-head"><h2 id="daily-title">今日立项观察</h2><span id="daily-date" class="muted"></span></div>
+<p id="daily-status" role="status">正在读取今日推荐…</p>
+<div id="daily-body" hidden>
+<div class="daily-product"><img id="daily-icon" alt="" hidden><div><a id="daily-name" target="_blank" rel="noopener noreferrer"></a><small id="daily-meta"></small></div><a id="daily-chart" class="daily-chart">查看榜单</a></div>
+<dl class="daily-stats"><div><dt>市场规模信号</dt><dd id="daily-scale"></dd></div><div><dt>增长潜力信号</dt><dd id="daily-momentum"></dd></div><div><dt>用户评价</dt><dd id="daily-rating"></dd></div></dl>
+<div class="daily-idea"><h3 id="daily-direction"></h3><p id="daily-test"></p><p id="daily-metric"></p></div>
+<p class="note">每日从标有广告的 Google Play 休闲候选中，综合榜单覆盖、名次、变化、上架时间、公开评分及样本量选出一款。评分与安装档位来自商店，排名和广告标签无法推断下载增速或广告收入占比。</p>
+</div></section>
 <div class="controls"><div><select id="platform" aria-label="平台"><option value="apple">App Store</option><option value="play">Google Play</option></select><select id="market" aria-label="市场"><option value="us">美国</option><option value="jp">日本</option><option value="kr">韩国</option><option value="gb">英国</option></select><select id="category" aria-label="游戏二级分类"><option value="">全部分类</option></select><input type="search" id="query" placeholder="搜索游戏或发行商" aria-label="搜索游戏或发行商"></div><button class="primary" id="refresh">重新读取榜单</button></div>
 <div class="cards"><div class="card">在榜游戏<b id="total">—</b></div><div class="card">近 30 天上架<b id="recent">—</b></div><div class="card">上升 ≥ 5 名<b id="rising">—</b></div></div>
 <section class="board" aria-label="游戏榜单"><div class="tabs"><button data-view="hot" aria-pressed="true">热门</button><button data-view="new" aria-pressed="false">新上架</button><button data-view="rise" aria-pressed="false">快速上升</button><button data-view="watch" aria-pressed="false">我的关注</button></div>
@@ -92,4 +101,38 @@ async function load(update=false){
 market.onchange=platform.onchange=()=>load();category.onchange=render;query.oninput=render;refresh.onclick=()=>load(true);
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{view=button.dataset.view;document.querySelectorAll('[data-view]').forEach(tab=>tab.setAttribute('aria-pressed',tab===button));render();});
 load();
+async function loadDaily(){
+ const status=byId('daily-status');
+ try{
+  const response=await fetch('./recommendation.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Unavailable');
+  const pick=await response.json();
+  if(!pick){status.textContent='今天还没有足够的榜单数据。';return;}
+  const game=pick.game, best=pick.markets[0];
+  const put=(id,value)=>byId(id).textContent=value;
+  put('daily-date',pick.day+' · 北京时间');
+  const today=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeZone:'Asia/Shanghai'}).format(new Date());
+  if(pick.day!==today)put('daily-title','最近一次立项观察');
+  put('daily-name',game.name);
+  put('daily-meta',[game.studio,...(game.categories??[]),monetizationLabel({ads:true,iap:game.iap})].filter(Boolean).join(' · '));
+  const storeUrl=safeUrl(game.url,'play.google.com');
+  if(storeUrl)byId('daily-name').href=storeUrl;
+  const icon=safeUrl(game.icon,'googleusercontent.com');
+  if(icon){byId('daily-icon').src=icon;byId('daily-icon').hidden=false;}
+  byId('daily-chart').href='./?'+new URLSearchParams({platform:'play',market:best.code,game:game.id});
+  const rank=pick.markets.map(row=>row.label+' #'+row.rank).join('、');
+  put('daily-scale',rank+(pick.installs?' · 商店累计安装档位 '+pick.installs:''));
+  const changed=pick.markets.filter(row=>Number.isFinite(row.change)&&row.previous);
+  const momentum=changed.length?changed.map(row=>row.label+(row.change>0?' 上升 '+row.change+' 名':row.change<0?' 下降 '+Math.abs(row.change)+' 名':' 持平')+'（对比 '+row.previous+'）').join('、'):'暂无可比排名快照';
+  put('daily-momentum',(pick.releaseAge===null?'':('上架 '+pick.releaseAge+' 天 · '))+momentum);
+  const number=new Intl.NumberFormat('zh-CN');
+  put('daily-rating',pick.rating===null?'商店评分暂不可用':pick.rating.toFixed(1)+' / 5'+(pick.count?' · '+number.format(pick.count)+' 个评分':'')+' · '+pick.ratingMarket+'商店');
+  put('daily-direction',pick.direction.title);
+  put('daily-test',pick.direction.test);
+  put('daily-metric',pick.direction.metric);
+  status.hidden=true;
+  byId('daily-body').hidden=false;
+ }catch{status.textContent='今日推荐暂时无法读取。';}
+}
+loadDaily();
 </script></html>

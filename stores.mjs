@@ -62,5 +62,8 @@ export async function googleDetails(game) {
   const date = Date.parse(fields?.[10]?.[0]);
   const ads = />Contains ads<|\["Contains ads"\]/.test(html);
   const iap = />In-app purchases<|\["In-app purchases"\]/.test(html);
-  return {ads,iap,categories:playGenres[genre]?[playGenres[genre]]:[],released:Number.isFinite(date)?new Date(date).toISOString().slice(0,10):null};
+  const rating=fields?.[51]?.[0]?.[1];
+  const ratingCount=fields?.[51]?.[2]?.[1];
+  const installs=fields?.[13]?.[0];
+  return {ads,iap,rating,ratingCount,installs,categories:playGenres[genre]?[playGenres[genre]]:[],released:Number.isFinite(date)?new Date(date).toISOString().slice(0,10):null};
 }
