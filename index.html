@@ -2,19 +2,20 @@
 <style>
 :root{color-scheme:dark;--bg:#101313;--panel:#181d1d;--line:#313a38;--muted:#a9b6b0;--mint:#acf8be}*{box-sizing:border-box}body{background:var(--bg);color:#f1f7f3;font:16px system-ui,"Microsoft YaHei",sans-serif;margin:0}header{border-bottom:1px solid var(--line)}header div,main{max-width:1180px;margin:auto;padding:20px 32px}header div{display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{letter-spacing:.06em}.mark{display:inline-grid;place-items:center;background:var(--mint);color:#102617;border-radius:10px;width:30px;height:30px;margin-right:10px}small,.muted{color:var(--muted)}main{padding-top:48px}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.06em;margin:0}h1+p{margin:10px 0 30px;color:var(--muted)}.controls,.tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.controls{justify-content:space-between;margin-bottom:20px}.controls div{display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{color:var(--mint)}.primary,.primary:hover{background:var(--mint);color:#102617;font-weight:700}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.card b{font-size:34px;display:block;margin-top:7px;color:var(--mint)}.board{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.tabs{padding:14px}.tabs button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:680px}td,th{border-top:1px solid var(--line);padding:14px 17px}th{font-size:14px;color:var(--muted);font-weight:600}a{color:inherit;text-decoration:none}td img{width:38px;height:38px;border-radius:9px;object-fit:cover;background:#27322c}.game{display:flex;align-items:center;gap:12px}.game small{display:block;margin-top:4px}.up{color:var(--mint)}.down{color:#ffa9a8}.trend{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;font-size:14px}.empty{text-align:center;padding:34px;color:var(--muted)}.note{font-size:14px;line-height:1.7;color:var(--muted)}#status{min-height:24px}@media(max-width:620px){main,header div{padding-inline:16px}main{padding-top:32px}.cards{gap:7px}.card{padding:10px}.card b{font-size:26px}}
 </style>
-<header><div><strong><span class="mark" aria-hidden="true">◉</span>休闲游戏雷达</strong><small>App Store · iOS · 每日更新</small></div></header>
-<main><h1>市场监测</h1><p>从 iPhone 免费游戏榜发现热门游戏、新品和排名上升的产品。</p>
-<div class="controls"><div><select id="market" aria-label="市场"><option value="us">美国</option><option value="jp">日本</option><option value="kr">韩国</option><option value="gb">英国</option></select><input type="search" id="query" placeholder="搜索游戏或发行商" aria-label="搜索游戏或发行商"></div><button class="primary" id="refresh">重新读取榜单</button></div>
+<header><div><strong><span class="mark" aria-hidden="true">◉</span>休闲游戏雷达</strong><small>App Store · Google Play · 每日更新</small></div></header>
+<main><h1>市场监测</h1><p>跟踪两个商店的免费游戏榜，按市场和游戏分类查看。</p>
+<div class="controls"><div><select id="platform" aria-label="平台"><option value="apple">App Store</option><option value="play">Google Play</option></select><select id="market" aria-label="市场"><option value="us">美国</option><option value="jp">日本</option><option value="kr">韩国</option><option value="gb">英国</option></select><select id="category" aria-label="游戏二级分类"><option value="">全部分类</option></select><input type="search" id="query" placeholder="搜索游戏或发行商" aria-label="搜索游戏或发行商"></div><button class="primary" id="refresh">重新读取榜单</button></div>
 <div class="cards"><div class="card">在榜游戏<b id="total">—</b></div><div class="card">近 30 天上架<b id="recent">—</b></div><div class="card">上升 ≥ 5 名<b id="rising">—</b></div></div>
 <section class="board" aria-label="游戏榜单"><div class="tabs"><button data-view="hot" aria-pressed="true">热门</button><button data-view="new" aria-pressed="false">新上架</button><button data-view="rise" aria-pressed="false">快速上升</button><button data-view="watch" aria-pressed="false">我的关注</button></div>
-<div class="scroll"><table><thead><tr><th>游戏榜排名</th><th>游戏 / 发行商</th><th>排名变化</th><th>上架日期</th><th>近期排名</th><th>关注</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<p class="note" id="status" role="status"></p><p class="note">数据源为各市场 <a href="https://apps.apple.com/us/iphone/charts/6014" target="_blank" rel="noopener">Apple iPhone 免费游戏榜</a>前 100 名。上升幅度相对上次有记录的快照计算。新上架指近 30 天上架且当前进入覆盖榜单的游戏。关注保存在当前浏览器。</p></main>
+<div class="scroll"><table><thead><tr><th>游戏榜排名</th><th>游戏 / 发行商</th><th>分类</th><th>排名变化</th><th>上架日期</th><th>近期排名</th><th>关注</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p class="note" id="status" role="status"></p><p class="note">覆盖各市场 <a href="https://apps.apple.com/us/iphone/charts/6014" target="_blank" rel="noopener">App Store</a> 和 <a href="https://play.google.com/store/games" target="_blank" rel="noopener">Google Play</a> 免费游戏榜，每榜最多 100 款。分类来自商店，筛选后保留游戏在原榜上的名次。上升幅度相对上次有记录的快照计算。新上架指近 30 天上架且当前进入覆盖榜单的游戏。关注保存在当前浏览器。</p></main>
 <script>
 const byId=id=>document.getElementById(id);
-const market=byId('market'), query=byId('query'), refresh=byId('refresh');
+const platform=byId('platform'), category=byId('category'), market=byId('market'), query=byId('query'), refresh=byId('refresh');
 let view='hot', data=null, busy=false, message='', requestId=0;
 let watched=new Set();
 try{watched=new Set(JSON.parse(localStorage.getItem('radar-watch')||'[]'));}catch{}
+function watchKey(game){return platform.value==='play'?'play:'+game.id:game.id;}
 function isNew(game){
  const elapsed=(Date.parse(data.day)-Date.parse(game.released))/86400000;
  return elapsed>=0&&elapsed<30;
@@ -29,7 +30,14 @@ function el(tag,value,className){
  return node;
 }
 function render(){
- const games=data?.games||[];
+ const allGames=data?.games||[];
+ const selectedCategory=category.value;
+ const categories=[...new Set(allGames.flatMap(g=>g.categories??[]))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ if(allGames.some(g=>!g.categories?.length))categories.push('未分类');
+ category.replaceChildren(new Option('全部分类',''),...categories.map(value=>new Option(value,value)));
+ category.value=categories.includes(selectedCategory)?selectedCategory:'';
+ category.disabled=!categories.length;
+ const games=allGames.filter(g=>!category.value||(category.value==='未分类'?!g.categories?.length:g.categories?.includes(category.value)));
  byId('total').textContent=data?.day?games.length:'—';
  byId('recent').textContent=data?.day?games.filter(isNew).length:'—';
  byId('rising').textContent=data?.previous?games.filter(g=>g.change>=5).length:'—';
@@ -38,36 +46,36 @@ function render(){
  const body=byId('rows');
  body.replaceChildren();
  const term=query.value.trim().toLocaleLowerCase();
- const filtered=games.filter(g=>(view==='hot'||(view==='new'&&isNew(g))||(view==='rise'&&g.change>=5)||(view==='watch'&&watched.has(g.id)))&&(!term||(g.name+' '+g.studio).toLocaleLowerCase().includes(term)));
+ const filtered=games.filter(g=>(view==='hot'||(view==='new'&&isNew(g))||(view==='rise'&&g.change>=5)||(view==='watch'&&watched.has(watchKey(g))))&&(!term||(g.name+' '+g.studio).toLocaleLowerCase().includes(term)));
  if(view==='rise')filtered.sort((a,b)=>b.change-a.change||a.rank-b.rank);
  if(view==='new')filtered.sort((a,b)=>String(b.released).localeCompare(String(a.released))||a.rank-b.rank);
  for(const game of filtered){
   const row=el('tr'), name=el('td'), item=el('div',null,'game'), info=el('div');
-  const imageUrl=safeUrl(game.icon,'mzstatic.com');
+  const imageUrl=safeUrl(game.icon,platform.value==='play'?'googleusercontent.com':'mzstatic.com');
   if(imageUrl){const icon=el('img');icon.src=imageUrl;icon.alt='';icon.loading='lazy';item.append(icon);}
-  const url=safeUrl(game.url,'apps.apple.com');
+  const url=safeUrl(game.url,platform.value==='play'?'play.google.com':'apps.apple.com');
   const title=el(url?'a':'span',game.name);
   if(url){title.href=url;title.target='_blank';title.rel='noopener';}
   info.append(title,el('small',game.studio));item.append(info);name.append(item);
   const change=game.change;
   const history=el('td',game.history.map(x=>x.rank??'—').join(' · '),'trend');
   history.title=game.history.map(x=>x.day+' '+(x.rank??'未在覆盖榜单')).join('\n');
-  const follow=el('button',watched.has(game.id)?'已关注':'关注');
-  follow.setAttribute('aria-pressed',watched.has(game.id));
-  follow.onclick=()=>{if(watched.has(game.id))watched.delete(game.id);else watched.add(game.id);try{localStorage.setItem('radar-watch',JSON.stringify([...watched]));}catch{}render();};
+  const follow=el('button',watched.has(watchKey(game))?'已关注':'关注');
+  follow.setAttribute('aria-pressed',watched.has(watchKey(game)));
+  follow.onclick=()=>{if(watched.has(watchKey(game)))watched.delete(watchKey(game));else watched.add(watchKey(game));try{localStorage.setItem('radar-watch',JSON.stringify([...watched]));}catch{}render();};
   const action=el('td');action.append(follow);
-  row.append(el('td','#'+game.rank),name,el('td',change===null?(data.previous?'前次无记录':'—'):change>0?'+'+change:String(change),change>0?'up':change<0?'down':''),el('td',game.released||'—'),history,action);
+  row.append(el('td','#'+game.rank),name,el('td',game.categories?.join(' · ')||'—'),el('td',change===null?(data.previous?'前次无记录':'—'):change>0?'+'+change:String(change),change>0?'up':change<0?'down':''),el('td',game.released||'—'),history,action);
   body.append(row);
  }
  if(!filtered.length){
-  const row=el('tr'), cell=el('td',busy&&!data?'正在读取榜单…':!data?.day?'还没有榜单快照':view==='rise'&&!data.previous?'需要至少两天的榜单快照':'没有符合条件的游戏','empty');cell.colSpan=6;row.append(cell);body.append(row);
+  const row=el('tr'), cell=el('td',busy&&!data?'正在读取榜单…':!data?.day?'还没有榜单快照':view==='rise'&&!data.previous?'需要至少两天的榜单快照':'没有符合条件的游戏','empty');cell.colSpan=7;row.append(cell);body.append(row);
  }
 }
 async function load(update=false){
- const id=++requestId, selected=market.value;
- busy=true; message=update?'正在读取最新快照…':'';if(!update)data=null;render();
+ const id=++requestId, selected=market.value, source=platform.value;
+ busy=true; message=update?'正在读取最新快照…':'';if(!update){data=null;category.value='';}render();
  try{
-  const response=await fetch('./charts/'+selected+'.json',{cache:'no-store'});
+  const response=await fetch('./charts/'+(source==='play'?'play-':'')+selected+'.json',{cache:'no-store'});
   const payload=await response.json();
   if(id!==requestId)return;
   if(!response.ok)throw Error(payload.error||'读取失败');
@@ -76,7 +84,7 @@ async function load(update=false){
  }catch(error){if(id===requestId)message=''+error.message;}
  finally{if(id===requestId){busy=false;render();}}
 }
-market.onchange=()=>load();query.oninput=render;refresh.onclick=()=>load(true);
+market.onchange=platform.onchange=()=>load();category.onchange=render;query.oninput=render;refresh.onclick=()=>load(true);
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{view=button.dataset.view;document.querySelectorAll('[data-view]').forEach(tab=>tab.setAttribute('aria-pressed',tab===button));render();});
 load();
 </script></html>

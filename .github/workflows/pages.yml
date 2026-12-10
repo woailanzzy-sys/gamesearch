@@ -2,7 +2,7 @@ name: Update and publish game charts
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'worker.js', 'collect.mjs', '.github/workflows/pages.yml']
+    paths: ['index.html', 'worker.js', 'collect.mjs', 'stores.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
   schedule:
     - cron: '7 1 * * *'
@@ -25,7 +25,7 @@ jobs:
         run: |
           git add chart-history.json
           if ! git diff --cached --quiet; then
-            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update Apple game chart snapshots"
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update game chart snapshots"
             git push
           fi
       - uses: actions/upload-pages-artifact@v4
