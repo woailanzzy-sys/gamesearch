@@ -1,0 +1,46 @@
+name: Update and publish game charts
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'worker.js', 'collect.mjs', '.github/workflows/pages.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '7 1 * * *'
+concurrency:
+  group: game-radar-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node collect.mjs
+      - name: Persist chart history
+        run: |
+          git add chart-history.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update Apple game chart snapshots"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
