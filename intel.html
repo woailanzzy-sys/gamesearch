@@ -86,7 +86,7 @@ $('search').oninput=drawStories;$('source').onchange=drawStories;$('topic').onch
   for(const source of data.sources){
    $('source').append(new Option(source.name,source.name));
    const stamp=source.updated?date.format(new Date(source.updated)):'尚无快照';
-   $('sources').append(el('li',source.name+' · '+stamp+(source.current?'':' · 本次未更新')));
+   $('sources').append(el('li',source.name+' · '+stamp+(source.current?(Number.isInteger(source.matched)?' · 本次命中 '+source.matched+' 条':''):' · 本次未更新')));
   }
   for(const topic of [...new Set(stories.flatMap(story=>story.tags))])$('topic').append(new Option(topic,topic));
   drawStories();

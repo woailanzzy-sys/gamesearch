@@ -2,6 +2,11 @@ import {focusStory,isFocusedGame} from './focus.mjs';
 import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 
 const sources = [
+  {name:'GameLook 游戏大观',url:'http://www.gamelook.com.cn/feed',type:'rss'},
+  {name:'触乐',url:'https://www.chuapp.com/feed',type:'rss'},
+  {name:'Pocket Gamer',url:'https://www.pocketgamer.com/index.rss',type:'rss'},
+  {name:'GamingonPhone',url:'https://gamingonphone.com/feed/',type:'rss'},
+  {name:'GameRefinery',url:'https://www.gamerefinery.com/feed/',type:'rss'},
   {name:'PocketGamer.biz',url:'https://www.pocketgamer.biz/index.rss',type:'rss'},
   {name:'Mobilegamer.biz',url:'https://mobilegamer.biz/feed/',type:'rss'},
   {name:'Deconstructor of Fun',url:'https://www.deconstructoroffun.com/blog?format=json',type:'json'}
@@ -27,7 +32,8 @@ function clean(value='') {
 function urlFor(value,base) {
   try {
     const url=new URL(decode(value),base);
-    if(url.protocol!=='https:')return null;
+    const legacyArticle = url.protocol==='http:' && ['www.gamelook.com.cn','www.chuapp.com'].includes(url.hostname);
+    if((url.protocol!=='https:'&&!legacyArticle)||url.username||url.password)return null;
     for(const key of [...url.searchParams.keys()])if(/^utm_|^(fbclid|gclid|mc_cid|mc_eid)$/i.test(key))url.searchParams.delete(key);
     url.hash='';
     return url.href;
@@ -71,6 +77,13 @@ async function fetchSource(source) {
   
   return output;
 }
+async function readSource(source) {
+  try { return await fetchSource(source); }
+  catch(error) {
+    console.warn('Retrying',source.name,error.message);
+    return fetchSource(source);
+  }
+}
 function titleKey(title) {
   return title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
 }
@@ -78,7 +91,7 @@ let previous={items:[],sources:[]};
 try {previous=JSON.parse(await readFile(dataFile,'utf8'));}
 catch(error){if(error.code!=='ENOENT')throw error;}
 const result=await Promise.all(sources.map(async source=>{
-  try {return {source:source.name,items:await fetchSource(source)};}
+  try {return {source:source.name,items:await readSource(source)};}
   catch(error){console.warn('Intelligence',source.name,error.message);return {source:source.name,error:true,items:[]};}
 }));
 const now=new Date().toISOString();
@@ -116,7 +129,7 @@ for(const item of dedup.values()){
 }
 const payload={items:[...dedup.values()].slice(0,160),sources:result.map(entry=>({name:entry.source,
   updated:entry.error?previous.sources.find(source=>source.name===entry.source)?.updated??null:now,
-  current:!entry.error
+  current:!entry.error, matched:entry.error?null:entry.items.length
 }))};
 await mkdir('public',{recursive:true});
 await writeFile(dataFile,JSON.stringify(payload)+'\n');
