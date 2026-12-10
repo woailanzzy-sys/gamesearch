@@ -10,11 +10,11 @@ async function collect(db,market) {
   try {
     response = await fetch(source(market),{signal:AbortSignal.timeout(18000)});
   } catch(error) {
-    throw Error(error.name === 'TimeoutError' ? '���� Apple ��Ϸ��ʱ�����Ժ����ԡ�' : '�޷����� Apple ��Ϸ�����������ܷ���� itunes.apple.com��');
+    throw Error(error.name === 'TimeoutError' ? '连接 Apple 游戏榜超时，请稍后重试。' : '无法连接 Apple 游戏榜，请检查网络能否访问 itunes.apple.com。');
   }
-  if (!response.ok) throw Error('Apple ��Ϸ�񷵻� HTTP '+response.status+'�����Ժ����ԡ�');
+  if (!response.ok) throw Error('Apple 游戏榜返回 HTTP '+response.status+'，请稍后重试。');
   const entries = (await response.json()).feed?.entry;
-  if (!Array.isArray(entries) || !entries.length) throw Error('Apple ��Ϸ��δ������Ч���ݡ�');
+  if (!Array.isArray(entries) || !entries.length) throw Error('Apple 游戏榜未返回有效数据。');
   const games = entries.flatMap((item,index) => {
     const id = item.id?.attributes?.['im:id'];
     const name = item['im:name']?.label;
@@ -27,7 +27,7 @@ async function collect(db,market) {
       rank:index+1
     }];
   });
-  if (!games.length) throw Error('Apple ��Ϸ���ʽ�����仯���޷���ȡ��λ��');
+  if (!games.length) throw Error('Apple 游戏榜格式发生变化，无法读取榜位。');
   const fetched = new Date().toISOString();
   await db.prepare('INSERT INTO snapshots VALUES (?, ?, ?, ?) ON CONFLICT(market,day) DO UPDATE SET fetched=excluded.fetched,payload=excluded.payload WHERE excluded.fetched >= snapshots.fetched').bind(storageKey(market),date,fetched,JSON.stringify(games)).run();
   return {market,day:date,count:games.length};
@@ -72,16 +72,16 @@ export default {async fetch(request,env) {
   try {
     if (url.pathname==='/mcp' && request.method==='POST') return await mcp(request,env.DB);
     const market = url.searchParams.get('market') || 'us';
-    if (!markets.includes(market)) return json({error:'δ֪�г�'},400);
+    if (!markets.includes(market)) return json({error:'未知市场'},400);
     if (url.pathname==='/api/chart' && request.method==='GET') return json(await load(env.DB,market));
     if (url.pathname==='/api/refresh' && request.method==='POST') {
-      if(request.headers.get('origin')!==url.origin) return json({error:'������Դ��Ч'},403);
+      if(request.headers.get('origin')!==url.origin) return json({error:'请求来源无效'},403);
       const [update] = await refresh(env.DB,[market]);
       return update.error ? json(update,502) : json(await load(env.DB,market));
     }
-    return json({error:'ҳ�治����'},404);
+    return json({error:'页面不存在'},404);
   } catch(error) {
     console.error(error.message);
-    return json({error:'�����ݲ����ã����Ժ����ԡ�'},503);
+    return json({error:'服务暂不可用，请稍后重试。'},503);
   }
 }};
