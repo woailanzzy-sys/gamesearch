@@ -2,7 +2,7 @@ name: Update and publish game charts
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'worker.js', 'collect.mjs', 'stores.mjs', 'intel.html', 'intel.mjs', '.github/workflows/pages.yml']
+    paths: ['index.html', 'worker.js', 'collect.mjs', 'stores.mjs', 'intel.html', 'intel.mjs', 'focus.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
   schedule:
     - cron: '7 1 * * *'

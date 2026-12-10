@@ -1,3 +1,4 @@
+import {focusStory,isFocusedGame} from './focus.mjs';
 import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 
 const sources = [
@@ -60,11 +61,14 @@ async function fetchSource(source) {
     const url=urlFor(item.url,source.url);
     const ms=new Date(item.date).getTime();
     if(!title||!url||!Number.isFinite(ms))return [];
-    const text=title+' '+clean(item.body).slice(0,1500);
+    const body=clean(item.body).slice(0,1500);
+    const scope=focusStory(title,body);
+    if(!scope)return [];
+    const text=title+' '+body;
     const tags=labels.filter(([,match])=>match.test(text)).map(([label])=>label);
-    return [{title,url,date:new Date(ms).toISOString(),source:source.name,tags,gameLinks:gameLinks(decode(item.body))}];
+    return [{title,url,date:new Date(ms).toISOString(),source:source.name,scope,tags,gameLinks:gameLinks(decode(item.body))}];
   });
-  if(!output.length)throw Error('No valid story links or dates');
+  
   return output;
 }
 function titleKey(title) {
@@ -78,7 +82,7 @@ const result=await Promise.all(sources.map(async source=>{
   catch(error){console.warn('Intelligence',source.name,error.message);return {source:source.name,error:true,items:[]};}
 }));
 const now=new Date().toISOString();
-const items=new Map(previous.items.map(item=>[item.url,item]));
+const items=new Map(previous.items.filter(item=>item.scope).map(item=>[item.url,item]));
 for(const {items:incoming} of result)for(const item of incoming)items.set(item.url,item);
 const dedup=new Map();
 for(const item of [...items.values()].sort((a,b)=>b.date.localeCompare(a.date))){
@@ -97,7 +101,7 @@ for(const platform of ['apple','play']){
   for(const market of ['us','jp','kr','gb']){
     try{
       const path='public/charts/'+(platform==='play'?'play-':'')+market+'.json';
-      for(const game of JSON.parse(await readFile(path,'utf8')).games){
+      for(const game of JSON.parse(await readFile(path,'utf8')).games.filter(game=>isFocusedGame(game) && (platform!=='play'||game.ads===true))){
         const name=normalText(game.name);
         if(name.length<7)continue;
         const key=platform+':'+game.id;

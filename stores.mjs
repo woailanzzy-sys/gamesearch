@@ -60,5 +60,7 @@ export async function googleDetails(game) {
   }
   const genre = fields?.[79]?.[0]?.[0]?.[2] ?? html.match(/"applicationCategory":"(GAME_[A-Z_]+)"/)?.[1];
   const date = Date.parse(fields?.[10]?.[0]);
-  return {categories:playGenres[genre]?[playGenres[genre]]:[],released:Number.isFinite(date)?new Date(date).toISOString().slice(0,10):null};
+  const ads = />Contains ads<|\["Contains ads"\]/.test(html);
+  const iap = />In-app purchases<|\["In-app purchases"\]/.test(html);
+  return {ads,iap,categories:playGenres[genre]?[playGenres[genre]]:[],released:Number.isFinite(date)?new Date(date).toISOString().slice(0,10):null};
 }

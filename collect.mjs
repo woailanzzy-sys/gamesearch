@@ -32,7 +32,7 @@ const googleCache = new Map();
 for(const market of markets) {
   for(const row of latest.all(googleKey(market)).reverse()) {
     for(const game of JSON.parse(row.payload)){
-      if(game.categories?.length)googleCache.set(game.id,{categories:game.categories,released:game.released});
+      if(typeof game.ads==="boolean"&&game.categories?.length)googleCache.set(game.id,{categories:game.categories,released:game.released,ads:game.ads,iap:game.iap});
     }
   }
 }
@@ -87,3 +87,4 @@ await mkdir('public/charts',{recursive:true});
 for(const data of appleBoards)await writeFile('public/charts/'+data.market+'.json',JSON.stringify(data));
 for(const market of markets)await writeFile('public/charts/play-'+market+'.json',JSON.stringify(googleBoard(market)));
 await writeFile('public/index.html',await readFile('index.html','utf8'));
+await writeFile('public/focus.mjs',await readFile('focus.mjs','utf8'));

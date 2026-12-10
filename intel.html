@@ -5,7 +5,7 @@
 :root{color-scheme:dark;--bg:#101313;--panel:#181d1d;--line:#313a38;--muted:#a9b6b0;--mint:#acf8be}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f1f7f3;font:16px system-ui,"Microsoft YaHei",sans-serif}header{border-bottom:1px solid var(--line)}nav,main{max-width:1180px;margin:auto;padding:20px 32px}nav{display:flex;gap:24px;align-items:center;flex-wrap:wrap}nav strong{margin-right:auto}a{color:inherit;text-decoration:none}a:hover,a:focus-visible{color:var(--mint);text-decoration:underline}nav [aria-current],.sourceLink,.charts{color:var(--mint)}main{padding-top:44px}h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.045em;margin:0}h2{margin:0;font-size:22px}p{color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:22px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}button{cursor:pointer}.primary{background:var(--mint);color:#102617;font-weight:700}form{display:grid;gap:10px}form label{display:grid;gap:5px}textarea{resize:vertical}small,.meta{color:var(--muted);font-size:14px}.list{list-style:none;padding:0;margin:0}.story,.note{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.meta{margin-top:6px}.story a:first-child{font-weight:680}.charts{display:inline-block;margin:7px 12px 0 0;font-size:14px}.notes{margin-top:18px}.note div{white-space:pre-wrap}.note button{margin-top:7px;font-size:14px}.empty{padding:14px 0;color:var(--muted)}#sources{font-size:14px}details{margin-top:16px;color:var(--muted)}summary{cursor:pointer}@media(max-width:760px){nav,main{padding-inline:16px}.grid{grid-template-columns:1fr}.inbox{grid-row:1}}
 </style>
 <header><nav aria-label="主导航"><strong>休闲游戏雷达</strong><a href="./">市场监测</a><a href="./intel.html" aria-current="page">行业情报</a></nav></header>
-<main><h1>行业情报</h1><p>发现新品、玩法和市场动向，沿原文继续核实。</p>
+<main><h1>行业情报</h1><p>跟踪休闲玩法、新品和广告变现线索，沿原文继续核实。</p>
 <div class="grid">
 <section class="panel"><h2>公开资讯</h2>
 <div class="filters"><input id="search" type="search" aria-label="搜索资讯" placeholder="搜索标题"><select id="source" aria-label="媒体来源"><option value="">全部来源</option></select><select id="topic" aria-label="情报主题"><option value="">全部主题</option></select></div>
@@ -68,7 +68,7 @@ function drawStories(){
  if(!filtered.length){list.append(el('li','没有符合条件的资讯。','empty'));return;}
  for(const entry of filtered){
   const item=el('li',undefined,'story');
-  item.append(link(entry.title,entry.url),el('div',[entry.source,date.format(new Date(entry.date)),...entry.tags].join(' · '),'meta'));
+  item.append(link(entry.title,entry.url),el('div',[entry.source,date.format(new Date(entry.date)),entry.scope,...entry.tags].join(' · '),'meta'));
   for(const source of entry.alsoFrom??[])item.append(link(source.name,source.url,'charts'));
   for(const game of [...(entry.gameLinks??[]),...(entry.mentions??[])]){
    const anchor=el('a',(game.name?'同名榜单游戏 · ':'在榜单查找 · ')+(game.platform==='play'?'Google Play':'App Store'),'charts');
