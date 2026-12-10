@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行业情报 · 休闲游戏雷达</title>
+<style>
+:root{color-scheme:dark;--bg:#101313;--panel:#181d1d;--line:#313a38;--muted:#a9b6b0;--mint:#acf8be}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f1f7f3;font:16px system-ui,"Microsoft YaHei",sans-serif}header{border-bottom:1px solid var(--line)}nav,main{max-width:1180px;margin:auto;padding:20px 32px}nav{display:flex;gap:24px;align-items:center;flex-wrap:wrap}nav strong{margin-right:auto}a{color:inherit;text-decoration:none}a:hover,a:focus-visible{color:var(--mint);text-decoration:underline}nav [aria-current],.sourceLink,.charts{color:var(--mint)}main{padding-top:44px}h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.045em;margin:0}h2{margin:0;font-size:22px}p{color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:22px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}button{cursor:pointer}.primary{background:var(--mint);color:#102617;font-weight:700}form{display:grid;gap:10px}form label{display:grid;gap:5px}textarea{resize:vertical}small,.meta{color:var(--muted);font-size:14px}.list{list-style:none;padding:0;margin:0}.story,.note{padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.meta{margin-top:6px}.story a:first-child{font-weight:680}.charts{display:inline-block;margin:7px 12px 0 0;font-size:14px}.notes{margin-top:18px}.note div{white-space:pre-wrap}.note button{margin-top:7px;font-size:14px}.empty{padding:14px 0;color:var(--muted)}#sources{font-size:14px}details{margin-top:16px;color:var(--muted)}summary{cursor:pointer}@media(max-width:760px){nav,main{padding-inline:16px}.grid{grid-template-columns:1fr}.inbox{grid-row:1}}
+</style>
+<header><nav aria-label="主导航"><strong>休闲游戏雷达</strong><a href="./">市场监测</a><a href="./intel.html" aria-current="page">行业情报</a></nav></header>
+<main><h1>行业情报</h1><p>发现新品、玩法和市场动向，沿原文继续核实。</p>
+<div class="grid">
+<section class="panel"><h2>公开资讯</h2>
+<div class="filters"><input id="search" type="search" aria-label="搜索资讯" placeholder="搜索标题"><select id="source" aria-label="媒体来源"><option value="">全部来源</option></select><select id="topic" aria-label="情报主题"><option value="">全部主题</option></select></div>
+<p id="status" role="status">正在读取资讯…</p><ul id="stories" class="list"></ul>
+<details><summary>来源更新状态</summary><ul id="sources"></ul></details></section>
+<aside class="panel inbox"><h2>私有收件箱</h2><p>收藏公众号、小红书或其他链接。链接和批注只保存在当前浏览器。</p>
+<form id="inbox">
+<label>链接<input id="url" type="url" required placeholder="https://…" maxlength="2000"></label>
+<label>标题（选填）<input id="title" maxlength="140"></label>
+<label>内部批注（选填）<textarea id="note" rows="3" maxlength="1000"></textarea></label>
+<button class="primary" type="submit">保存链接</button><small id="note-status" role="status"></small>
+</form><ul id="notes" class="list notes"></ul></aside></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,value,cls)=>{const item=document.createElement(tag);if(value!==undefined)item.textContent=value;if(cls)item.className=cls;return item;};
+const date=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+function safeUrl(value){
+ try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}
+}
+function link(title,url,cls){
+ const href=safeUrl(url);
+ if(!href)return el('span',title,cls);
+ const node=el('a',title,cls);node.href=href;node.target='_blank';node.rel='noopener noreferrer';return node;
+}
+let stories=[];
+let notes=[];
+const storageKey='game-radar-intel-inbox-v1';
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))notes=saved;}catch{}
+function drawNotes(){
+ const list=$('notes');list.replaceChildren();
+ for(const entry of notes){
+  const item=el('li',undefined,'note');
+  item.append(link(entry.title||entry.url,entry.url,'sourceLink'));
+  if(entry.note)item.append(el('div',entry.note,'meta'));
+  const remove=el('button','移除');remove.type='button';
+  remove.onclick=()=>saveNotes(notes.filter(row=>row.url!==entry.url),'已移除链接');
+  item.append(remove);list.append(item);
+ }
+}
+function saveNotes(next,message){
+ try{
+  localStorage.setItem(storageKey,JSON.stringify(next));
+  notes=next;drawNotes();$('note-status').textContent=message;return true;
+ }catch{$('note-status').textContent='浏览器无法保存链接。';return false;}
+}
+$('inbox').onsubmit=event=>{
+ event.preventDefault();
+ const url=safeUrl($('url').value.trim());
+ if(!url){$('note-status').textContent='请输入有效的网页链接。';return;}
+ const entry={url,title:$('title').value.trim(),note:$('note').value.trim()};
+ if(saveNotes([entry,...notes.filter(row=>row.url!==url)],'已保存到当前浏览器'))event.currentTarget.reset();
+};
+drawNotes();
+function drawStories(){
+ const text=$('search').value.trim().toLocaleLowerCase(), source=$('source').value, topic=$('topic').value;
+ const filtered=stories.filter(item=>(!source||item.source===source||item.alsoFrom?.some(other=>other.name===source))
+   &&(!topic||item.tags.includes(topic))&&(!text||item.title.toLocaleLowerCase().includes(text)));
+ const list=$('stories');list.replaceChildren();
+ $('status').textContent='共 '+filtered.length+' 条';
+ if(!filtered.length){list.append(el('li','没有符合条件的资讯。','empty'));return;}
+ for(const entry of filtered){
+  const item=el('li',undefined,'story');
+  item.append(link(entry.title,entry.url),el('div',[entry.source,date.format(new Date(entry.date)),...entry.tags].join(' · '),'meta'));
+  for(const source of entry.alsoFrom??[])item.append(link(source.name,source.url,'charts'));
+  for(const game of [...(entry.gameLinks??[]),...(entry.mentions??[])]){
+   const anchor=el('a',(game.name?'同名榜单游戏 · ':'在榜单查找 · ')+(game.platform==='play'?'Google Play':'App Store'),'charts');
+   anchor.href='./?'+new URLSearchParams({platform:game.platform,market:game.market??"us",game:game.id});item.append(anchor);
+  }
+  list.append(item);
+ }
+}
+$('search').oninput=drawStories;$('source').onchange=drawStories;$('topic').onchange=drawStories;
+(async()=>{
+ try {
+  const response=await fetch('./intel.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Unavailable');
+  const data=await response.json();stories=data.items;
+  for(const source of data.sources){
+   $('source').append(new Option(source.name,source.name));
+   const stamp=source.updated?date.format(new Date(source.updated)):'尚无快照';
+   $('sources').append(el('li',source.name+' · '+stamp+(source.current?'':' · 本次未更新')));
+  }
+  for(const topic of [...new Set(stories.flatMap(story=>story.tags))])$('topic').append(new Option(topic,topic));
+  drawStories();
+ }catch{$('status').textContent='暂时无法读取资讯。请稍后刷新页面。';}
+})();
+</script></html>

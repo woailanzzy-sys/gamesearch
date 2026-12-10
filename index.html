@@ -2,7 +2,7 @@
 <style>
 :root{color-scheme:dark;--bg:#101313;--panel:#181d1d;--line:#313a38;--muted:#a9b6b0;--mint:#acf8be}*{box-sizing:border-box}body{background:var(--bg);color:#f1f7f3;font:16px system-ui,"Microsoft YaHei",sans-serif;margin:0}header{border-bottom:1px solid var(--line)}header div,main{max-width:1180px;margin:auto;padding:20px 32px}header div{display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{letter-spacing:.06em}.mark{display:inline-grid;place-items:center;background:var(--mint);color:#102617;border-radius:10px;width:30px;height:30px;margin-right:10px}small,.muted{color:var(--muted)}main{padding-top:48px}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.06em;margin:0}h1+p{margin:10px 0 30px;color:var(--muted)}.controls,.tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.controls{justify-content:space-between;margin-bottom:20px}.controls div{display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{color:var(--mint)}.primary,.primary:hover{background:var(--mint);color:#102617;font-weight:700}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.card b{font-size:34px;display:block;margin-top:7px;color:var(--mint)}.board{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.tabs{padding:14px}.tabs button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;min-width:680px}td,th{border-top:1px solid var(--line);padding:14px 17px}th{font-size:14px;color:var(--muted);font-weight:600}a{color:inherit;text-decoration:none}td img{width:38px;height:38px;border-radius:9px;object-fit:cover;background:#27322c}.game{display:flex;align-items:center;gap:12px}.game small{display:block;margin-top:4px}.up{color:var(--mint)}.down{color:#ffa9a8}.trend{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;font-size:14px}.empty{text-align:center;padding:34px;color:var(--muted)}.note{font-size:14px;line-height:1.7;color:var(--muted)}#status{min-height:24px}@media(max-width:620px){main,header div{padding-inline:16px}main{padding-top:32px}.cards{gap:7px}.card{padding:10px}.card b{font-size:26px}}
 </style>
-<header><div><strong><span class="mark" aria-hidden="true">◉</span>休闲游戏雷达</strong><small>App Store · Google Play · 每日更新</small></div></header>
+<header><div><strong><span class="mark" aria-hidden="true">◉</span>休闲游戏雷达</strong><small>App Store · Google Play · 每日更新</small><a href="./intel.html" style="color:var(--mint)">行业情报</a></div></header>
 <main><h1>市场监测</h1><p>跟踪两个商店的免费游戏榜，按市场和游戏分类查看。</p>
 <div class="controls"><div><select id="platform" aria-label="平台"><option value="apple">App Store</option><option value="play">Google Play</option></select><select id="market" aria-label="市场"><option value="us">美国</option><option value="jp">日本</option><option value="kr">韩国</option><option value="gb">英国</option></select><select id="category" aria-label="游戏二级分类"><option value="">全部分类</option></select><input type="search" id="query" placeholder="搜索游戏或发行商" aria-label="搜索游戏或发行商"></div><button class="primary" id="refresh">重新读取榜单</button></div>
 <div class="cards"><div class="card">在榜游戏<b id="total">—</b></div><div class="card">近 30 天上架<b id="recent">—</b></div><div class="card">上升 ≥ 5 名<b id="rising">—</b></div></div>
@@ -12,6 +12,10 @@
 <script>
 const byId=id=>document.getElementById(id);
 const platform=byId('platform'), category=byId('category'), market=byId('market'), query=byId('query'), refresh=byId('refresh');
+const linked = new URLSearchParams(location.search);
+if(linked.get('platform')==='play')platform.value='play';
+if(['us','jp','kr','gb'].includes(linked.get('market')))market.value=linked.get('market');
+if(linked.get('game'))query.value=linked.get('game');
 let view='hot', data=null, busy=false, message='', requestId=0;
 let watched=new Set();
 try{watched=new Set(JSON.parse(localStorage.getItem('radar-watch')||'[]'));}catch{}
@@ -46,7 +50,7 @@ function render(){
  const body=byId('rows');
  body.replaceChildren();
  const term=query.value.trim().toLocaleLowerCase();
- const filtered=games.filter(g=>(view==='hot'||(view==='new'&&isNew(g))||(view==='rise'&&g.change>=5)||(view==='watch'&&watched.has(watchKey(g))))&&(!term||(g.name+' '+g.studio).toLocaleLowerCase().includes(term)));
+ const filtered=games.filter(g=>(view==='hot'||(view==='new'&&isNew(g))||(view==='rise'&&g.change>=5)||(view==='watch'&&watched.has(watchKey(g))))&&(!term||(g.name+' '+g.studio+' '+g.id).toLocaleLowerCase().includes(term)));
  if(view==='rise')filtered.sort((a,b)=>b.change-a.change||a.rank-b.rank);
  if(view==='new')filtered.sort((a,b)=>String(b.released).localeCompare(String(a.released))||a.rank-b.rank);
  for(const game of filtered){
