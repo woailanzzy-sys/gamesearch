@@ -1,9 +1,12 @@
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises';
 
-const source='https://rank.gravity-engine.com/douyin/day/';
-const boards={popularity:'热门榜',bestseller:'畅销榜',fresh_game:'新游榜',publisher_heat:'发行人热度榜'};
+const platform=process.argv[2]??'douyin';
+if(!['douyin','tiktok'].includes(platform))throw Error('Unknown platform');
+const isTikTok=platform==='tiktok';
+const source='https://rank.gravity-engine.com/'+platform+'/day/';
+const boards=isTikTok?{tiktok_minigame:'TikTok 小游戏榜'}:{popularity:'热门榜',bestseller:'畅销榜',fresh_game:'新游榜',publisher_heat:'发行人热度榜'};
 const date=new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeZone:'Asia/Shanghai'}).format(new Date());
-const historyPath='douyin-history.json';
+const historyPath=platform+'-history.json';
 let history={};
 try{history=JSON.parse(await readFile(historyPath,'utf8'));}
 catch(error){if(error.code!=='ENOENT')throw error;}
@@ -31,8 +34,14 @@ function parse(html){
    const rank=index+1, printed=Number(row.match(/>\s*NO\.\s*(\d+)\s*</i)?.[1]);
    if(!name||(rank>3&&printed!==rank))return null;
    const combined=name+' '+description;
-   const candidate=light.test(combined)&&!heavy.test(combined);
-   return {id:name.normalize('NFKC').trim()+'|'+studio.normalize('NFKC').trim(),name,studio,rank,candidate};
+   const tags=[...row.matchAll(/<span\b[^>]*\bclass="categorize(?:\s[^"]*)?"[^>]*>([^<]*)<\/span>/gi)].map(([,tag])=>decode(tag));
+   const genre=(tags[0]??'').replace(/\s*·\s*\d+\s*名.*$/,'');
+   const subgenre=tags[1]??'';
+   const candidate=isTikTok
+    ? /^(Puzzle|Match|Casual|Arcade|Board|Card)$/i.test(genre)
+      || /^(Runner|Arcade Racing|Dress Up & Lifestyle|Other Sim)$/i.test(subgenre)
+    : light.test(combined)&&!heavy.test(combined);
+   return {id:name.normalize('NFKC').trim()+'|'+studio.normalize('NFKC').trim(),name,studio,rank,candidate,...(isTikTok?{genre,subgenre}:{})};
   });
   if(games.every(Boolean)&&new Set(games.map(g=>g.id)).size===20)results[key]=games;
  }
@@ -43,14 +52,14 @@ try{
  const response=await fetch(source,{signal:AbortSignal.timeout(20000)});
  if(!response.ok)throw Error('HTTP '+response.status);
  fetched=parse(await response.text());
-}catch(error){console.warn('Douyin public charts',error.message);}
+}catch(error){console.warn(platform,'public charts',error.message);}
 for(const [key,name] of Object.entries(boards)){
  const rows=fetched[key];
  let snapshots=history[key]??[];
  if(rows){
   snapshots=[{day:date,games:rows},...snapshots.filter(snapshot=>snapshot.day!==date)].slice(0,30);
-  console.log('Douyin',key,rows.length,'casual',rows.filter(game=>game.candidate).length);
- }else console.warn('Douyin',key,'missing or invalid public chart');
+  console.log(platform,key,rows.length,'casual',rows.filter(game=>game.candidate).length);
+ }else console.warn(platform,key,'missing or invalid public chart');
  history[key]=snapshots;
  const [current,prior]=snapshots;
  const previous=new Map((prior?.games??[]).map(game=>[game.id,game.rank]));
@@ -59,5 +68,5 @@ for(const [key,name] of Object.entries(boards)){
 }
 await mkdir('public',{recursive:true});
 await writeFile(historyPath,JSON.stringify(history)+'\n');
-await writeFile('public/douyin.json',JSON.stringify(output));
-await copyFile('douyin.html','public/douyin.html');
+await writeFile('public/'+platform+'.json',JSON.stringify(output));
+await copyFile(platform+'.html','public/'+platform+'.html');
