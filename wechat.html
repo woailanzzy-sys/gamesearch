@@ -3,7 +3,12 @@
 <link rel="stylesheet" href="./dashboard.css">
 <header class="site-sidebar"><a class="site-brand" href="./"><span class="brand-mark" aria-hidden="true">◉</span>休闲游戏雷达</a><nav class="site-nav" aria-label="主导航"><div class="nav-group"><span class="nav-heading">市场监测</span><a href="./">应用商店榜单</a><a href="./wechat.html" aria-current="page">微信小游戏</a><a href="./douyin.html">抖音小游戏</a><a href="./tiktok.html">TikTok 小游戏</a></div><div class="nav-group"><span class="nav-heading">资讯</span><a href="./intel.html">行业情报</a></div></nav></header>
 <div class="workspace"><main><div class="page-head"><div><h1>微信小游戏</h1><p>中国市场 · 休闲玩法候选</p></div></div>
-<section class="panel" aria-label="微信小游戏榜单">
+<section class="panel" id="game-detail" aria-labelledby="detail-name" hidden>
+<div class="page-head"><div><a id="back-to-chart" class="source" href="./wechat.html">返回微信小游戏榜单</a><h2 id="detail-name" tabindex="-1"></h2></div><a id="detail-source" class="jump" target="_blank" rel="noopener noreferrer" hidden>打开第三方来源</a></div>
+<dl class="daily-stats" id="detail-stats"></dl>
+<p class="note">评分与推荐数为来源展示值。广告收入占比待核实。</p>
+</section>
+<section class="panel" id="wechat-chart" aria-label="微信小游戏榜单">
 <div class="filters"><select id="board" aria-label="榜单"><option value="popularity">人气榜</option><option value="bestSelling">畅销榜</option></select><select id="view" aria-label="排序"><option value="rank">按原榜位</option><option value="rise">上升至少 5 名</option></select><input id="search" type="search" aria-label="搜索游戏" placeholder="搜索游戏"></div>
 <p id="status" class="status" role="status">正在读取榜单…</p>
 <div class="scroll" tabindex="0" role="region" aria-label="榜单表格"><table><thead><tr><th>原榜位</th><th>游戏</th><th>变化</th><th>来源评分</th><th>来源推荐数</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -14,6 +19,10 @@ const byId=id=>document.getElementById(id);
 const board=byId('board'), view=byId('view'), search=byId('search');
 const rows=byId('rows'), status=byId('status');
 const fmt=new Intl.NumberFormat('zh-CN');
+const params=new URLSearchParams(location.search);
+const requestedBoard=params.get('board');
+if([...board.options].some(option=>option.value===requestedBoard))board.value=requestedBoard;
+const gameId=params.get('game');
 let payload;
 function node(name,text){const el=document.createElement(name);if(text!==undefined)el.textContent=text;return el;}
 function render(){
@@ -27,8 +36,7 @@ function render(){
  status.textContent=data.day+' 采集 · '+games.length+' 款休闲候选'+(data.previous?' · 对比 '+data.previous:' · 尚无可比快照')+(data.updated?'':' · 本次采集失败，显示最近快照');
  for(const game of games){
   const tr=node('tr'), product=node('td'), link=node('a',game.name);
-  const url=new URL(game.url);
-  if(url.origin==='https://quickminigame.com'&&url.pathname.startsWith('/game/')){link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';}
+  link.href='./wechat.html?'+new URLSearchParams({board:board.value,game:game.id});
   product.append(link);
   const change=node('td',game.change===null?'—':game.change>0?'+'+game.change:String(game.change));
   if(game.change>0)change.className='up';
@@ -38,12 +46,41 @@ function render(){
   const tr=node('tr'), td=node('td',view.value==='rise'&&!data.previous?'积累两次不同日期的快照后可查看上升游戏。':'当前条件下没有匹配的游戏。');td.colSpan=5;tr.append(td);rows.append(tr);
  }
 }
+function renderDetail(){
+ const chart=payload?.[board.value];
+ const game=chart?.games.find(row=>row.id===gameId);
+ if(!game)return;
+ const title=byId('detail-name'), section=byId('game-detail'), stats=byId('detail-stats');
+ title.textContent=game.name;
+ byId('back-to-chart').href='./wechat.html?'+new URLSearchParams({board:board.value});
+ const values=[
+  ['来源分类',game.genre||'—'],
+  [chart.name+'原榜位','#'+game.rank],
+  ['采集日期',chart.day],
+  ['排名变化',game.change===null?'尚无可比记录':game.change>0?'上升 '+game.change+' 名':game.change<0?'下降 '+Math.abs(game.change)+' 名':'持平'],
+  ['来源评分',game.rating??'—'],
+  ['来源推荐数',game.recommendations===null?'—':fmt.format(game.recommendations)]
+ ];
+ for(const [label,value] of values){
+  const pair=node('div');pair.append(node('dt',label),node('dd',value));stats.append(pair);
+ }
+ try{
+  const url=new URL(game.url);
+  if(url.origin==='https://quickminigame.com'&&url.pathname.startsWith('/game/')){
+   const external=byId('detail-source');external.href=url.href;external.hidden=false;
+  }
+ }catch{}
+ byId('wechat-chart').hidden=true;
+ section.hidden=false;
+ document.title=game.name+' · 微信小游戏';
+ title.focus({preventScroll:true});
+}
 board.onchange=view.onchange=search.oninput=()=>{if(payload)render();};
 (async()=>{
  try{
   const response=await fetch('./wechat.json',{cache:'no-store'});
   if(!response.ok)throw Error();
-  payload=await response.json();render();
+  payload=await response.json();render();if(gameId)renderDetail();
  }catch{status.textContent='微信小游戏榜单暂时无法读取。';}
 })();
 </script></html>
