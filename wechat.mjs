@@ -24,7 +24,8 @@ function parseChart(html,label){
     if(!name)continue;
     const excluded=/塔防|猛鬼宿舍|躺平发育|三国|仙侠|传奇|放置挂机|挂机挖矿|抽卡|卡牌对战|射击|狙击|真钱|红包提现|浪漫餐厅|巨兽破城|万妖图录|向往的生活|我的花园世界|经营茶楼/i;
     const light=/消除|三消|消消|配对|排序|整理|收纳|益智|方块|螺丝|找物|找茬|挪车|上车|倒水|拼图|解环|跑酷|接龙|贪吃蛇|羊了个羊|砖了个砖/;
-    const candidate=!excluded.test(name+' '+description)&&/休闲|益智/.test(genre)&&light.test(name+' '+description);
+    const popularCasual = label==='人气榜'&&rank<=10;
+    const candidate=!excluded.test(name+' '+description)&&/休闲|益智/.test(genre)&&(light.test(name+' '+description)||popularCasual);
     rows.set(game[1],{id:game[1],url:origin+game[1],name,genre,rank,rating:rating>0&&rating<=5?rating:null,recommendations:votes?Number(votes.replaceAll(',','')):null,candidate});
   }
   const games=[...rows.values()].sort((a,b)=>a.rank-b.rank);
