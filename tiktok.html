@@ -1,15 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TikTok 小游戏 · 休闲游戏雷达</title><style>
-:root{color-scheme:dark;--bg:#101313;--panel:#181d1d;--line:#313a38;--muted:#a9b6b0;--mint:#acf8be}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f1f7f3;font:16px system-ui,"Microsoft YaHei",sans-serif}header{border-bottom:1px solid var(--line)}nav,main{max-width:1080px;margin:auto;padding:20px 28px}nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}nav strong{margin-right:auto}a{color:inherit;text-decoration:none}a:hover,a:focus-visible{color:var(--mint);text-decoration:underline}[aria-current],.source,.up{color:var(--mint)}h1{font-size:clamp(38px,6vw,62px);letter-spacing:-.05em;margin:18px 0 8px}p,small{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}select,input{font:inherit;background:#121615;color:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 11px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;text-align:left}th,td{padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:14px}.status{margin:8px 0 16px}.note{font-size:14px}@media(max-width:600px){main,nav{padding-inline:16px}}
-</style>
-<header><nav aria-label="主导航"><strong>休闲游戏雷达</strong><a href="./">市场监测</a><a href="./intel.html">行业情报</a><a href="./wechat.html">微信小游戏</a><a href="./douyin.html" >抖音小游戏</a><a href="./tiktok.html" aria-current="page">TikTok 小游戏</a></nav></header>
-<main><h1>TikTok 小游戏</h1><p>公开日榜 · 休闲玩法候选</p>
+<title>TikTok 小游戏 · 休闲游戏雷达</title><link rel="stylesheet" href="./dashboard.css">
+<header class="site-sidebar"><a class="site-brand" href="./"><span class="brand-mark" aria-hidden="true">◉</span>休闲游戏雷达</a><nav class="site-nav" aria-label="主导航"><div class="nav-group"><span class="nav-heading">市场监测</span><a href="./">应用商店榜单</a><a href="./wechat.html">微信小游戏</a><a href="./douyin.html">抖音小游戏</a><a href="./tiktok.html" aria-current="page">TikTok 小游戏</a></div><div class="nav-group"><span class="nav-heading">资讯</span><a href="./intel.html">行业情报</a></div></nav></header>
+<div class="workspace"><main><div class="page-head"><div><h1>TikTok 小游戏</h1><p>公开日榜 · 休闲玩法候选</p></div></div>
 <section class="panel" aria-label="TikTok 小游戏榜单">
 <div class="filters"><select id="view" aria-label="排序"><option value="rank">按原榜位</option><option value="rise">上升至少 5 名</option></select><input id="search" type="search" aria-label="搜索游戏或公司" placeholder="搜索游戏或公司"></div>
 <p id="status" class="status" role="status">正在读取榜单…</p>
-<div class="scroll"><table><thead><tr><th>原榜位</th><th>游戏</th><th>公司</th><th>玩法分类</th><th>排名变化</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="榜单表格"><table><thead><tr><th>原榜位</th><th>游戏</th><th>公司</th><th>玩法分类</th><th>排名变化</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="note">每日采集公开小游戏榜前 20 名，按来源玩法分类筛选，原榜位保留。来源未按国家拆分；累积两个不同日期的快照后可对比排名。广告变现及收入占比仍需核实。 <a class="source" href="https://rank.gravity-engine.com/tiktok/day/" target="_blank" rel="noopener noreferrer">查看来源榜单</a></p>
-</section></main>
+</section></main></div>
 <script>
 const byId=id=>document.getElementById(id);
 const view=byId('view'),search=byId('search'),rows=byId('rows'),status=byId('status');
