@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>竞品监控 · 休闲游戏雷达</title><link rel="stylesheet" href="./dashboard.css">
+<header class="site-sidebar"><a class="site-brand" href="./"><span class="brand-mark" aria-hidden="true">◉</span>休闲游戏雷达</a><nav class="site-nav" aria-label="主导航"><div class="nav-group"><span class="nav-heading">市场监测</span><a href="./">应用商店榜单</a><a href="./wechat.html">微信小游戏</a><a href="./douyin.html">抖音小游戏</a><a href="./tiktok.html">TikTok 小游戏</a></div><div class="nav-group"><span class="nav-heading">资讯</span><a href="./intel.html">行业情报</a><a href="./competitors.html" aria-current="page">竞品监控</a></div></nav></header>
+<div class="workspace"><main>
+<div class="page-head"><div><h1>竞品监控</h1><p>按公司线索和产品批次跟踪 App Store、Google Play 榜位。</p></div></div>
+<section class="panel" aria-label="监控清单">
+<div class="filters"><select id="group" aria-label="公司或批次"><option value="">全部公司及批次</option></select><input id="search" type="search" aria-label="搜索竞品" placeholder="搜索产品、公司或商店 ID"></div>
+<p id="status" class="status" role="status">正在读取公开榜单…</p>
+<div class="scroll" tabindex="0" role="region" aria-label="竞品表格"><table><thead><tr><th>产品 / 商店 ID</th><th>公司及批次线索</th><th>四个市场的最新榜位</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">榜位来自美国、日本、韩国、英国的免费游戏榜公开快照。公司归属和批次来自录入线索，待独立核实。</p>
+<details id="add"><summary>添加或编辑监控清单</summary>
+<form id="editor" style="margin-top:12px"><label for="entries">每行一个产品，依次填写商店 ID｜产品名称｜公司｜批次。公司和批次可留空。</label><textarea id="entries" rows="8" autocomplete="off" spellcheck="false"></textarea><button class="primary" type="submit">保存清单</button><p class="status" id="save-status" role="status"></p></form>
+<p class="note">清单仅保存在当前浏览器。</p>
+</details></section></main></div>
+<script>
+const get=id=>document.getElementById(id);
+const markets={us:'美国',jp:'日本',kr:'韩国',gb:'英国'};
+const storageKey='gamesearch-private-competitors-v1';
+const group=get('group'), search=get('search'), entries=get('entries');
+const charts=new Map();
+let loading=true;
+let products=[];
+function readEntries(raw){
+ const unique=new Map();
+ for(const [index,line] of raw.split(/\r?\n/).entries()){
+  if(!line.trim())continue;
+  const [input,name,company='',batch='',...extra]=line.split(/[|｜]/).map(value=>value.trim());
+  const apple=/^(?:id)?(\d{6,})$/i.exec(input);
+  const id=apple?apple[1]:input;
+  if(!name||extra.length||(!apple&&!/^[a-z][\w]*(?:\.[a-z][\w]*)+$/i.test(id)))throw Error('第 '+(index+1)+' 行的商店 ID 或格式有误。');
+  const platform=apple?'apple':'play', key=platform+':'+id;
+  const product=unique.get(key)??{id,name,platform,companies:[],batches:[]};
+  if(company&&!product.companies.includes(company))product.companies.push(company);
+  if(batch&&!product.batches.includes(batch))product.batches.push(batch);
+  unique.set(key,product);
+ }
+ return [...unique.values()];
+}
+function node(tag,value){
+ const el=document.createElement(tag);
+ if(value!==undefined)el.textContent=value;
+ return el;
+}
+function refreshGroups(){
+ const selection=group.value;
+ const labels=[...new Set(products.flatMap(item=>[...item.companies,...item.batches]))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ group.replaceChildren(new Option('全部公司及批次',''),...labels.map(x=>new Option(x,x)));
+ if(labels.includes(selection))group.value=selection;
+}
+function render(){
+ const term=search.value.trim().toLowerCase(), selected=group.value;
+ const visible=products.filter(item=>{
+  const labels=[...item.companies,...item.batches];
+  return (!selected||labels.includes(selected))&&[item.name,item.id,...labels].join(' ').toLowerCase().includes(term);
+ });
+ get('status').textContent='显示 '+visible.length+' / '+products.length+' 款 · '+(loading?'读取榜单中':'已读取 '+charts.size+' / 8 张公开榜单');
+ const rows=get('rows');rows.replaceChildren();
+ for(const item of visible){
+  const row=node('tr'), product=node('td'), link=node('a',item.name);
+  link.href=item.platform==='apple'?'https://apps.apple.com/us/app/id'+item.id:'https://play.google.com/store/apps/details?id='+encodeURIComponent(item.id);
+  link.target='_blank';link.rel='noopener noreferrer';
+  product.append(link,node('p',(item.platform==='apple'?'App Store · id':'Google Play · ')+item.id));
+  const labels=[...item.companies,...item.batches].join(' · ');
+  const ranks=Object.entries(markets).map(([market,label])=>{
+   if(loading)return label+'：读取中';
+   const snapshot=charts.get(item.platform+':'+market);
+   if(!snapshot)return label+'：快照暂无';
+   const match=snapshot.games.find(game=>String(game.id)===item.id);
+   const delta=Number.isFinite(match?.change)&&match.change!==0?'（'+(match.change>0?'+':'')+match.change+'）':'';
+   return label+'：'+(match?'#'+match.rank+delta:'未见于覆盖榜单')+' · '+snapshot.day;
+  });
+  const standings=node('td');for(const rank of ranks)standings.append(node('div',rank));
+  row.append(product,node('td',labels||'—'),standings);rows.append(row);
+ }
+ if(!visible.length){const row=node('tr'), cell=node('td',products.length?'当前筛选没有匹配产品。':'展开下方入口添加竞品。');cell.colSpan=3;row.append(cell);rows.append(row);}
+}
+try{entries.value=localStorage.getItem(storageKey)??'';products=readEntries(entries.value);}catch{get('save-status').textContent='无法读取本机清单。';}
+get('add').open=!products.length;
+get('editor').addEventListener('submit',event=>{
+ event.preventDefault();
+ try{
+  const updated=readEntries(entries.value);
+  localStorage.setItem(storageKey,entries.value);
+  products=updated;refreshGroups();render();
+  get('save-status').textContent='已保存 '+products.length+' 款竞品。';
+ }catch(error){get('save-status').textContent=error.message;}
+});
+group.onchange=search.oninput=render;
+refreshGroups();render();
+(async()=>{
+ await Promise.allSettled(['apple','play'].flatMap(platform=>Object.keys(markets).map(async market=>{
+  const r=await fetch('./charts/'+(platform==='play'?'play-':'')+market+'.json',{cache:'no-store'});
+  if(!r.ok)return;
+  const snapshot=await r.json();
+  if(snapshot.day&&Array.isArray(snapshot.games))charts.set(platform+':'+market,snapshot);
+ })));
+ loading=false;render();
+})();
+</script></html>
